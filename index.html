@@ -12,8 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=Abril+Fatface&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
 </head>
 <body>
+
+  <!-- FULL-PAGE 3D SKY BACKGROUND (Three.js renders behind everything) -->
+  <canvas id="bg-canvas"></canvas>
 
   <!-- LOADING SCREEN -->
   <div id="loader" class="loader">
@@ -85,12 +89,9 @@
     </div>
 
     <div class="hero-book-wrapper" id="hero-book">
-      <div class="hero-book-float">
-        <div class="book-glow"></div>
-        <img src="book_cover.png" alt="Whiskers & Wonder Book Cover" class="hero-book-img" id="book-img" />
-        <div class="book-sparkles" id="book-sparkles"></div>
-      </div>
-      <img src="bunny_character.png" alt="Bunny character" class="hero-bunny-char" id="floating-bunny" />
+      <!-- book-canvas: separate renderer, clear color synced to sky so seam is invisible -->
+      <canvas id="book-canvas"></canvas>
+      <div class="book-sparkles" id="book-sparkles"></div>
     </div>
 
     <div class="hero-scroll-hint">
@@ -179,32 +180,32 @@
       <h2 class="section-title reveal-up">A Book Like<br/><em>No Other</em></h2>
 
       <div class="features-grid">
-        <div class="feature-card reveal-up" style="--delay: 0s">
+        <div class="feature-card reveal-3d" data-delay="0">
           <div class="feature-icon">🎨</div>
           <h3>Stunning Illustrations</h3>
           <p>Every page is hand-crafted with vibrant watercolor art that brings the magical world to life with rich detail and wonder.</p>
         </div>
-        <div class="feature-card reveal-up" style="--delay: 0.1s">
+        <div class="feature-card reveal-3d" data-delay="0.12">
           <div class="feature-icon">🌟</div>
           <h3>Moral Lessons</h3>
           <p>Thoughtfully woven tales of courage, friendship, and curiosity that inspire children to embrace the unknown with joy.</p>
         </div>
-        <div class="feature-card reveal-up" style="--delay: 0.2s">
+        <div class="feature-card reveal-3d" data-delay="0.24">
           <div class="feature-icon">📖</div>
           <h3>Board Book Quality</h3>
           <p>Durable, child-safe board book pages perfect for little hands. Lay-flat binding lets the art spread across every spread.</p>
         </div>
-        <div class="feature-card reveal-up" style="--delay: 0.3s">
+        <div class="feature-card reveal-3d" data-delay="0.36">
           <div class="feature-icon">🎁</div>
           <h3>Perfect Gift</h3>
           <p>Beautifully packaged and ready for gifting. Makes a cherished keepsake for birthdays, baby showers, and holidays.</p>
         </div>
-        <div class="feature-card reveal-up" style="--delay: 0.4s">
+        <div class="feature-card reveal-3d" data-delay="0.48">
           <div class="feature-icon">🔊</div>
           <h3>Rhyming Text</h3>
           <p>Lyrical, read-aloud prose that makes storytime a musical experience. Children love hearing it again and again.</p>
         </div>
-        <div class="feature-card reveal-up" style="--delay: 0.5s">
+        <div class="feature-card reveal-3d" data-delay="0.60">
           <div class="feature-icon">💫</div>
           <h3>Award Winning</h3>
           <p>Recognized by the Children's Book Society and featured in top parenting magazines as a must-read for 2024.</p>
@@ -221,7 +222,7 @@
       <h2 class="section-title reveal-up">Friends You'll<br/><em>Never Forget</em></h2>
 
       <div class="characters-track" id="chars-track">
-        <div class="character-card reveal-left" data-char="0">
+        <div class="character-card reveal-3d" data-char="0" data-delay="0">
           <div class="char-img-wrap">
             <img src="bunny_character.png" alt="Pippin the Bunny" class="char-img" />
             <div class="char-glow"></div>
@@ -238,7 +239,7 @@
           </div>
         </div>
 
-        <div class="character-card reveal-up" data-char="1">
+        <div class="character-card reveal-3d" data-char="1" data-delay="0.2">
           <div class="char-img-wrap">
             <img src="bunny_hero.png" alt="The Enchanted Forest" class="char-img" />
             <div class="char-glow" style="--glow-color: #ffd700"></div>
@@ -255,7 +256,7 @@
           </div>
         </div>
 
-        <div class="character-card reveal-right" data-char="2">
+        <div class="character-card reveal-3d" data-char="2" data-delay="0.4">
           <div class="char-img-wrap">
             <img src="bunny_reading.png" alt="Pippin reading" class="char-img" />
             <div class="char-glow" style="--glow-color: #ff8c61"></div>

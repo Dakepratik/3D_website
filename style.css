@@ -23,14 +23,30 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  background: #1c0370; /* fallback sky colour; bg-canvas (z-index:0) paints over this */
 }
 
 body {
   font-family: var(--font-body);
-  background-color: var(--bg-dark);
+  background: transparent; /* bg-canvas provides the sky */
   color: var(--primary);
   overflow-x: hidden;
   line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FULL-PAGE 3D SKY CANVAS
+   Renders behind ALL content so every section feels like
+   it exists inside the same 3D sky world.
+═══════════════════════════════════════════════════════ */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 0;    /* above html's transparent background, below all content */
+  pointer-events: none;
+  display: block;
 }
 
 /* --- TYPOGRAPHY --- */
@@ -118,7 +134,7 @@ a {
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 0;
+  z-index: 1; /* above bg-canvas, below page content */
   pointer-events: none;
 }
 
@@ -283,15 +299,18 @@ a {
   display: flex;
   align-items: center;
   padding: 8rem 5% 4rem;
-  z-index: 1;
-  overflow: hidden;
+  z-index: 2;    /* above bg-canvas sky */
+  overflow: visible; /* let book canvas bleed out */
+  background: transparent; /* sky canvas shows through */
 }
 
 .hero-bg-gradient {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 70% 50%, rgba(140, 145, 234, 0.2) 0%, rgba(40, 5, 141, 0) 60%);
-  z-index: -1;
+  /* Subtle radial tint so text remains readable */
+  background: radial-gradient(ellipse at 20% 50%, rgba(21,0,71,0.55) 0%, transparent 65%);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hero-stars {
@@ -567,6 +586,9 @@ section {
   min-height: 100vh;
   display: flex;
   align-items: center;
+  position: relative;
+  z-index: 2;
+  background: transparent; /* forest bg image + overlay handles depth */
 }
 
 .story-bg {
@@ -592,7 +614,7 @@ section {
 .story-bg-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, var(--bg-dark) 0%, transparent 20%, transparent 80%, var(--bg-dark) 100%);
+  background: linear-gradient(to bottom, rgba(21,0,71,0.88) 0%, rgba(0,0,15,0.55) 25%, rgba(0,0,15,0.55) 75%, rgba(21,0,71,0.88) 100%);
 }
 
 .story-container {
@@ -740,8 +762,13 @@ section {
 /* --- FEATURES SECTION --- */
 .features-section {
   padding: 8rem 5%;
-  background-color: var(--bg-darker);
+  /* Semi-transparent overlay so bg-canvas sky peeks through */
+  background: rgba(5, 0, 45, 0.78);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   text-align: center;
+  position: relative;
+  z-index: 2;
 }
 
 .features-grid {
@@ -749,38 +776,66 @@ section {
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 3rem;
   margin-top: 4rem;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
 }
 
 .feature-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 20px;
+  /* Glass morphism — looks like it's floating in the sky */
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 24px;
   padding: 3rem 2rem;
-  transition: all 0.4s ease;
   position: relative;
   overflow: hidden;
+  transform-style: preserve-3d;
+  /* Slightly rotated — each card at its own angle for depth */
+  transform: perspective(800px) rotateX(0deg) rotateY(0deg);
+  transition: transform 0.12s ease-out, border-color 0.3s, box-shadow 0.3s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
 .feature-card::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at top left, rgba(255,211,53,0.1), transparent 70%);
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgba(255,211,53,0.12), transparent 60%);
   opacity: 0;
   transition: opacity 0.4s ease;
+  border-radius: inherit;
 }
 
-.feature-card:hover {
-  transform: translateY(-10px);
-  border-color: rgba(255,211,53,0.3);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+.feature-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(from 0deg, transparent, rgba(255,211,53,0.04), transparent 30%);
+  animation: card-shimmer 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes card-shimmer {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 .feature-card:hover::before {
   opacity: 1;
+}
+
+.feature-card:hover {
+  border-color: rgba(255,211,53,0.4);
+  box-shadow:
+    0 30px 60px rgba(0,0,0,0.5),
+    0 0 40px rgba(255,211,53,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.15);
 }
 
 .feature-icon {
@@ -809,13 +864,16 @@ section {
 .characters-section {
   padding: 8rem 5%;
   position: relative;
+  z-index: 2;
   overflow: hidden;
+  /* Darker overlay so night-sky bg-canvas shows through */
+  background: rgba(0, 0, 20, 0.45);
 }
 
 .characters-bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 30% 70%, rgba(255, 140, 97, 0.1) 0%, transparent 50%);
+  background: radial-gradient(circle at 30% 70%, rgba(255, 140, 97, 0.08) 0%, transparent 50%);
   z-index: -1;
 }
 
@@ -829,12 +887,14 @@ section {
   flex-direction: column;
   gap: 8rem;
   margin-top: 6rem;
+  perspective: 2000px;
 }
 
 .character-card {
   display: flex;
   align-items: center;
   gap: 6rem;
+  transform-style: preserve-3d;
 }
 
 .character-card:nth-child(even) {
@@ -845,6 +905,15 @@ section {
   flex: 1;
   position: relative;
   max-width: 500px;
+  transform-style: preserve-3d;
+  /* 3D tilt: controlled by JS on mousemove; initial tilt for depth */
+  transform: perspective(1000px) rotateY(-6deg) rotateX(2deg);
+  transition: transform 0.2s ease-out;
+  will-change: transform;
+}
+
+.character-card:nth-child(even) .char-img-wrap {
+  transform: perspective(1000px) rotateY(6deg) rotateX(2deg);
 }
 
 .char-img {
@@ -852,7 +921,19 @@ section {
   border-radius: 20px;
   position: relative;
   z-index: 2;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  box-shadow:
+    0 30px 70px rgba(0,0,0,0.6),
+    0 0 60px rgba(140,145,234,0.2);
+  /* Pop forward from the card surface */
+  transform: translateZ(40px);
+  transition: transform 0.3s ease;
+}
+
+.char-img-wrap:hover .char-img {
+  transform: translateZ(70px) scale(1.04);
+  box-shadow:
+    0 40px 90px rgba(0,0,0,0.7),
+    0 0 80px rgba(255,211,53,0.3);
 }
 
 .char-glow {
@@ -914,9 +995,13 @@ section {
 /* --- REVIEWS SECTION --- */
 .reviews-section {
   padding: 8rem 0;
-  background-color: var(--bg-darker);
+  background: rgba(5, 0, 40, 0.82);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   text-align: center;
   overflow: hidden;
+  position: relative;
+  z-index: 2;
 }
 
 .reviews-slider {
@@ -1016,7 +1101,9 @@ section {
 .buy-section {
   padding: 10rem 5%;
   position: relative;
+  z-index: 2;
   text-align: center;
+  background: rgba(5, 0, 40, 0.6);
 }
 
 .buy-bg {
@@ -1427,43 +1514,459 @@ section {
   .nav-links {
     display: none;
   }
-  
+
   .burger {
     display: flex;
   }
-  
+
   .hero-title {
     font-size: 3.5rem;
   }
-  
+
   .title-line-2 {
     font-size: 3rem;
   }
-  
+
   .section-title {
     font-size: 2.5rem;
   }
-  
+
   .character-card, .character-card:nth-child(even) {
     flex-direction: column;
     gap: 2rem;
     text-align: center;
   }
-  
+
   .char-trait {
     justify-content: center;
   }
-  
+
   .buy-guarantee {
     flex-direction: column;
     gap: 1.5rem;
   }
-  
+
   .review-text {
     font-size: 1.5rem;
   }
-  
+
   .story-pages {
     height: 750px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ENHANCED 3D & ANIMATION LAYER
+   ═══════════════════════════════════════════════════════ */
+
+/* ── CUSTOM CURSOR ──────────────────────────────────── */
+@media (pointer: fine) {
+  * { cursor: none !important; }
+}
+
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 211, 53, 0.75);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  will-change: transform;
+  mix-blend-mode: difference;
+}
+
+.custom-cursor.hover {
+  width: 60px;
+  height: 60px;
+  border-color: rgba(255, 211, 53, 1);
+  background: rgba(255, 211, 53, 0.08);
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--accent-yellow);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+  box-shadow: 0 0 8px rgba(255, 211, 53, 0.8);
+}
+
+/* ── SCROLL PROGRESS BAR ────────────────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-yellow) 0%, var(--accent-orange) 60%, #ff4d6d 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 9997;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(255, 211, 53, 0.6);
+}
+
+/* ── MOUSE SPARKLE TRAIL ────────────────────────────── */
+.mouse-sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9996;
+  transform: translate(-50%, -50%);
+  animation: sparkle-rise 0.75s ease-out forwards;
+  user-select: none;
+  font-style: normal;
+  text-shadow: 0 0 6px currentColor;
+}
+
+@keyframes sparkle-rise {
+  0%   { opacity: 1;   transform: translate(-50%, -50%) scale(1)   translateY(0);     }
+  100% { opacity: 0;   transform: translate(-50%, -50%) scale(0.2) translateY(-35px); }
+}
+
+/* ── BOOK SPARKLES ──────────────────────────────────── */
+#book-sparkles {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.book-spark {
+  position: absolute;
+  pointer-events: none;
+  color: var(--accent-yellow);
+  animation: spark-float linear infinite;
+  will-change: transform, opacity;
+  text-shadow: 0 0 8px rgba(255, 211, 53, 0.9);
+}
+
+@keyframes spark-float {
+  0%   { opacity: 0;   transform: translateY(0)    rotate(0deg)   scale(0.6); }
+  15%  { opacity: 1;   transform: translateY(-8px)  rotate(45deg)  scale(1.3); }
+  50%  { opacity: 0.6; transform: translateY(-20px) rotate(180deg) scale(0.9); }
+  80%  { opacity: 0.9; transform: translateY(-30px) rotate(290deg) scale(1.1); }
+  100% { opacity: 0;   transform: translateY(-40px) rotate(360deg) scale(0.5); }
+}
+
+/* ── HERO STAR DOTS ─────────────────────────────────── */
+.hero-star-dot {
+  position: absolute;
+  pointer-events: none;
+  color: var(--accent-yellow);
+  animation: hero-star-pulse ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(255, 211, 53, 0.7);
+}
+
+@keyframes hero-star-pulse {
+  0%, 100% { opacity: 0.2; transform: scale(0.8) rotate(0deg);   }
+  40%       { opacity: 1;   transform: scale(1.3) rotate(90deg);  }
+  70%       { opacity: 0.5; transform: scale(0.9) rotate(200deg); }
+}
+
+/* ── STORY PAGE EXIT STATES ─────────────────────────── */
+.story-page.exit-left {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(-80px) translateX(-60px) rotateY(-14deg);
+}
+
+.story-page.exit-right {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(-80px) translateX(60px) rotateY(14deg);
+}
+
+/* ── FEATURE CARD — transition fix ──────────────────── */
+/* reveal-3d (later in file) overrides this for the entrance animation */
+.feature-card {
+  will-change: transform;
+}
+
+.feature-card:hover {
+  border-color: rgba(255, 211, 53, 0.35);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4), 0 0 30px rgba(255, 211, 53, 0.12);
+}
+
+/* ── 3D ENTRANCE REVEAL ──────────────────────────────── */
+.reveal-3d {
+  opacity: 0;
+  transform: perspective(1000px) translateZ(-120px) rotateX(12deg);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.reveal-3d.active {
+  opacity: 1;
+  transform: perspective(1000px) translateZ(0) rotateX(0deg);
+}
+
+/* ── BUY CARD — 3D tilt override ───────────────────── */
+.buy-card {
+  will-change: transform;
+}
+
+/* character card stagger handled via data-delay in JS */
+
+/* ── CHAR GLOW PULSE ────────────────────────────────── */
+.char-glow {
+  animation: glow-pulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes glow-pulse {
+  from { opacity: 0.2; transform: translate(-50%, -50%) scale(0.85); }
+  to   { opacity: 0.45; transform: translate(-50%, -50%) scale(1.1);  }
+}
+
+/* ── HERO BOOK ────────────────────────────────────────── */
+.hero-book-wrapper {
+  flex: 1.5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: visible;
+  /* No will-change / transition — prevents stacking-context
+     isolation that would block the bg-canvas sky from showing */
+}
+
+.hero-book-float { display: none; }
+
+/* book-canvas: opaque but its clear-color is synced to the sky
+   each frame in JS, so the boundary is invisible */
+#book-canvas {
+  display: block;
+  width: 700px;
+  height: 650px;
+  max-width: 100%;
+  /* alpha:true WebGL canvas — transparent areas let bg-canvas sky show through.
+     No CSS filter here: filters create a compositing layer that interferes with
+     alpha blending of transparent WebGL canvas. */
+}
+
+/* ── PARALLAX ELEMENTS ──────────────────────────────── */
+.hero-stars {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+.hero-bunny-char {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+/* ── STORY BG PARALLAX ──────────────────────────────── */
+.story-bg-img {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+/* ── SECTION REVEAL DELAY SUPPORT ───────────────────── */
+.reveal-up[style*='--delay'],
+.reveal-left[style*='--delay'],
+.reveal-right[style*='--delay'] {
+  transition-delay: 0s; /* JS handles delay via setTimeout */
+}
+
+/* ── GLOWING SECTION LABELS ─────────────────────────── */
+.section-label {
+  text-shadow: 0 0 20px rgba(255, 211, 53, 0.4);
+  animation: label-shimmer 3s ease-in-out infinite alternate;
+}
+
+@keyframes label-shimmer {
+  from { text-shadow: 0 0 15px rgba(255, 211, 53, 0.3); }
+  to   { text-shadow: 0 0 30px rgba(255, 211, 53, 0.7), 0 0 60px rgba(255, 211, 53, 0.2); }
+}
+
+/* ── ENHANCED HERO TITLE ────────────────────────────── */
+.title-line-1 {
+  text-shadow:
+    0 0 40px rgba(255, 236, 214, 0.15),
+    0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.title-line-2 {
+  text-shadow:
+    0 0 40px rgba(255, 211, 53, 0.3),
+    0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* ── SCROLL HINT ENHANCED ───────────────────────────── */
+.scroll-arrow {
+  background: linear-gradient(to bottom, var(--accent-yellow), transparent);
+  box-shadow: 0 0 10px rgba(255, 211, 53, 0.4);
+}
+
+/* ── LOADER BUNNY GLOW ──────────────────────────────── */
+.loader-bunny {
+  filter: drop-shadow(0 0 20px rgba(255, 211, 53, 0.5));
+}
+
+/* ── REVIEW CARD ENHANCED ───────────────────────────── */
+.review-card {
+  position: relative;
+}
+
+.review-card::before {
+  content: '"';
+  position: absolute;
+  top: -1rem;
+  left: 1rem;
+  font-family: var(--font-display);
+  font-size: 8rem;
+  color: rgba(255, 211, 53, 0.07);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── BUY SECTION FEATURED CARD GLOW ────────────────── */
+.buy-card.featured {
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.5),
+    0 0 40px rgba(255, 211, 53, 0.15),
+    inset 0 1px 0 rgba(255, 211, 53, 0.2);
+}
+
+/* ── NEWSLETTER ENHANCED ────────────────────────────── */
+.newsletter-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.newsletter-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.12), transparent 60%);
+  pointer-events: none;
+}
+
+/* ── FOOTER LINK HOVER ──────────────────────────────── */
+.footer-nav a {
+  position: relative;
+  transition: color 0.3s ease, opacity 0.3s ease;
+}
+
+.footer-nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--accent-yellow);
+  transition: width 0.3s ease;
+}
+
+.footer-nav a:hover::after {
+  width: 100%;
+}
+
+/* ── GLOBAL SMOOTH TRANSITIONS ──────────────────────── */
+img {
+  transition: filter 0.4s ease, transform 0.4s ease;
+}
+
+/* ── FLOATING HEARTS ────────────────────────────────── */
+.floating-heart {
+  position: fixed;
+  bottom: -60px;
+  pointer-events: none;
+  z-index: 9990;
+  animation: heart-rise linear forwards;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 6px rgba(255,150,150,0.5));
+}
+
+@keyframes heart-rise {
+  0%   { transform: translateY(0)    rotate(-10deg) scale(0.5); opacity: 0; }
+  10%  { opacity: 1; transform: translateY(-8vh)  rotate(8deg)  scale(1); }
+  40%  { transform: translateY(-40vh) rotate(-12deg) scale(1.1) translateX(15px); }
+  70%  { transform: translateY(-70vh) rotate(10deg)  scale(0.9) translateX(-15px); }
+  90%  { opacity: 0.8; }
+  100% { transform: translateY(-110vh) rotate(-5deg) scale(0.6) translateX(10px); opacity: 0; }
+}
+
+/* ── CLICK BURST HEARTS ─────────────────────────────── */
+.click-burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9995;
+  animation: burst-out 0.8s ease-out forwards;
+  user-select: none;
+  transform-origin: center;
+}
+
+@keyframes burst-out {
+  0%   { transform: translate(-50%, -50%) translate(0, 0) scale(0);   opacity: 1; }
+  60%  { transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1.3); opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0.4); opacity: 0; }
+}
+
+/* ── FALLING STARS ──────────────────────────────────── */
+.falling-star {
+  position: fixed;
+  top: -40px;
+  pointer-events: none;
+  z-index: 9989;
+  animation: star-fall linear forwards;
+  user-select: none;
+  will-change: transform;
+  filter: drop-shadow(0 0 4px rgba(255,211,53,0.6));
+}
+
+@keyframes star-fall {
+  0%   { transform: translateY(0) rotate(0deg)   scale(0.5); opacity: 0; }
+  8%   { opacity: 1; }
+  50%  { transform: translateY(50vh) rotate(180deg) scale(1) translateX(20px); }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(110vh) rotate(360deg) scale(0.7) translateX(-10px); opacity: 0; }
+}
+
+/* ── HERO FLOATING DECORATIONS ──────────────────────── */
+.hero-decor-float {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  animation: decor-bob ease-in-out infinite;
+  user-select: none;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+}
+
+@keyframes decor-bob {
+  0%, 100% { transform: translateY(0)    rotate(-8deg)  scale(1);    opacity: 0.7; }
+  25%       { transform: translateY(-18px) rotate(5deg)   scale(1.1);  opacity: 1; }
+  50%       { transform: translateY(-8px)  rotate(-4deg)  scale(0.95); opacity: 0.8; }
+  75%       { transform: translateY(-22px) rotate(8deg)   scale(1.05); opacity: 0.9; }
+}
+
+/* ── REDUCED MOTION OVERRIDE ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .custom-cursor,
+  .cursor-dot,
+  .mouse-sparkle,
+  .book-spark,
+  .hero-star-dot,
+  .floating-heart,
+  .falling-star,
+  .hero-decor-float {
+    display: none;
   }
 }
