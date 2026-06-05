@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Whiskers & Wonder — A magical illustrated storybook adventure. Journey through enchanted forests with the most curious bunny you've ever met. Perfect for kids and kids at heart." />
+  <meta property="og:title" content="Whiskers & Wonder — A Magical Storybook" />
+  <meta property="og:description" content="A beautifully illustrated children's story about a brave little bunny on a magical adventure." />
+  <meta property="og:type" content="website" />
+  <title>Whiskers & Wonder — A Magical Storybook Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&family=Abril+Fatface&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-bunny">🐰</div>
+      <div class="loader-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="loader-text">Opening the storybook...</p>
+    </div>
+  </div>
+
+  <!-- PARTICLE CANVAS -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- NAVIGATION -->
+  <header id="navbar" class="navbar">
+    <div class="nav-logo">
+      <span class="logo-icon">🐰</span>
+      <span class="logo-text">Whiskers <em>&</em> Wonder</span>
+    </div>
+    <nav class="nav-links" id="nav-links">
+      <a href="#story" class="nav-link">The Story</a>
+      <a href="#characters" class="nav-link">Characters</a>
+      <a href="#reviews" class="nav-link">Reviews</a>
+      <a href="#buy" class="nav-btn" id="nav-buy-btn">Get the Book ✨</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#story" class="mobile-link">The Story</a>
+    <a href="#characters" class="mobile-link">Characters</a>
+    <a href="#reviews" class="mobile-link">Reviews</a>
+    <a href="#buy" class="mobile-link mobile-cta">Get the Book ✨</a>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-gradient"></div>
+    <div class="hero-stars" id="hero-stars"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge reveal-up">✦ New Release 2024 ✦</div>
+      <h1 class="hero-title reveal-up">
+        <span class="title-line-1">Whiskers</span>
+        <span class="title-line-2"><em>&</em> Wonder</span>
+      </h1>
+      <p class="hero-subtitle reveal-up">
+        A magical tale about a little bunny who discovers that the greatest adventures begin with a single brave step into the unknown.
+      </p>
+      <div class="hero-ctas reveal-up">
+        <a href="#buy" class="btn-primary" id="hero-buy-btn">
+          <span>Get Your Copy</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#story" class="btn-secondary">Read a Preview</a>
+      </div>
+      <div class="hero-stats reveal-up">
+        <div class="stat"><strong>4.9★</strong><span>Rating</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>12K+</strong><span>Happy Readers</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>Ages 3–8</strong><span>Perfect for</span></div>
+      </div>
+    </div>
+
+    <div class="hero-book-wrapper" id="hero-book">
+      <div class="hero-book-float">
+        <div class="book-glow"></div>
+        <img src="book_cover.png" alt="Whiskers & Wonder Book Cover" class="hero-book-img" id="book-img" />
+        <div class="book-sparkles" id="book-sparkles"></div>
+      </div>
+      <img src="bunny_character.png" alt="Bunny character" class="hero-bunny-char" id="floating-bunny" />
+    </div>
+
+    <div class="hero-scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- STORY SECTION -->
+  <section class="story-section" id="story">
+    <div class="story-bg">
+      <img src="forest_scene.png" alt="Enchanted forest" class="story-bg-img" />
+      <div class="story-bg-overlay"></div>
+    </div>
+
+    <div class="story-container">
+      <div class="section-label reveal-up">✦ The Story ✦</div>
+      <h2 class="section-title reveal-up">An Adventure That Begins<br/><em>With One Small Step</em></h2>
+
+      <div class="story-pages" id="story-pages">
+        <div class="story-page active" data-page="0">
+          <div class="page-image-wrap">
+            <img src="bunny_hero.png" alt="Page 1" class="page-img" />
+            <div class="page-number">Page 1</div>
+          </div>
+          <div class="page-content">
+            <h3>Deep in the Whispering Woods...</h3>
+            <p>
+              There lived a little bunny named <strong>Pippin</strong>, who was quite sure that the world ended at the edge of his meadow. Every morning he'd peek out from behind his burrow and wonder what lay beyond the ancient oak trees...
+            </p>
+            <p class="page-quote">"The greatest adventures aren't found — they find you."</p>
+          </div>
+        </div>
+
+        <div class="story-page" data-page="1">
+          <div class="page-image-wrap">
+            <img src="bunny_reading.png" alt="Page 2" class="page-img" />
+            <div class="page-number">Page 2</div>
+          </div>
+          <div class="page-content">
+            <h3>A Strange Map Appears...</h3>
+            <p>
+              One misty morning, a golden leaf floated down from the sky with a curious map drawn in shimmering ink. X marks a spot deep in the <strong>Enchanted Forest</strong>, where fireflies light the path and mushrooms glow like lanterns...
+            </p>
+            <p class="page-quote">"Every map is an invitation to be brave."</p>
+          </div>
+        </div>
+
+        <div class="story-page" data-page="2">
+          <div class="page-image-wrap">
+            <img src="forest_scene.png" alt="Page 3" class="page-img" />
+            <div class="page-number">Page 3</div>
+          </div>
+          <div class="page-content">
+            <h3>Into the Glowing Forest...</h3>
+            <p>
+              Pippin hopped through the meadow and into the magical forest where ancient trees whispered secrets and stars hung low like lanterns. He wasn't alone — his friends, the <strong>Wise Fox</strong> and the <strong>Singing Bird</strong>, joined him on the quest...
+            </p>
+            <p class="page-quote">"True magic lives in every step forward."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Page navigation dots -->
+      <div class="page-nav">
+        <button class="page-dot active" data-target="0" aria-label="Page 1"></button>
+        <button class="page-dot" data-target="1" aria-label="Page 2"></button>
+        <button class="page-dot" data-target="2" aria-label="Page 3"></button>
+      </div>
+
+      <div class="story-nav-arrows">
+        <button class="story-arrow story-prev" id="story-prev" aria-label="Previous page">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="story-arrow story-next" id="story-next" aria-label="Next page">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section class="features-section" id="features">
+    <div class="features-container">
+      <div class="section-label reveal-up">✦ What Makes It Special ✦</div>
+      <h2 class="section-title reveal-up">A Book Like<br/><em>No Other</em></h2>
+
+      <div class="features-grid">
+        <div class="feature-card reveal-up" style="--delay: 0s">
+          <div class="feature-icon">🎨</div>
+          <h3>Stunning Illustrations</h3>
+          <p>Every page is hand-crafted with vibrant watercolor art that brings the magical world to life with rich detail and wonder.</p>
+        </div>
+        <div class="feature-card reveal-up" style="--delay: 0.1s">
+          <div class="feature-icon">🌟</div>
+          <h3>Moral Lessons</h3>
+          <p>Thoughtfully woven tales of courage, friendship, and curiosity that inspire children to embrace the unknown with joy.</p>
+        </div>
+        <div class="feature-card reveal-up" style="--delay: 0.2s">
+          <div class="feature-icon">📖</div>
+          <h3>Board Book Quality</h3>
+          <p>Durable, child-safe board book pages perfect for little hands. Lay-flat binding lets the art spread across every spread.</p>
+        </div>
+        <div class="feature-card reveal-up" style="--delay: 0.3s">
+          <div class="feature-icon">🎁</div>
+          <h3>Perfect Gift</h3>
+          <p>Beautifully packaged and ready for gifting. Makes a cherished keepsake for birthdays, baby showers, and holidays.</p>
+        </div>
+        <div class="feature-card reveal-up" style="--delay: 0.4s">
+          <div class="feature-icon">🔊</div>
+          <h3>Rhyming Text</h3>
+          <p>Lyrical, read-aloud prose that makes storytime a musical experience. Children love hearing it again and again.</p>
+        </div>
+        <div class="feature-card reveal-up" style="--delay: 0.5s">
+          <div class="feature-icon">💫</div>
+          <h3>Award Winning</h3>
+          <p>Recognized by the Children's Book Society and featured in top parenting magazines as a must-read for 2024.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS SECTION -->
+  <section class="characters-section" id="characters">
+    <div class="characters-bg"></div>
+    <div class="characters-container">
+      <div class="section-label reveal-up">✦ Meet the Characters ✦</div>
+      <h2 class="section-title reveal-up">Friends You'll<br/><em>Never Forget</em></h2>
+
+      <div class="characters-track" id="chars-track">
+        <div class="character-card reveal-left" data-char="0">
+          <div class="char-img-wrap">
+            <img src="bunny_character.png" alt="Pippin the Bunny" class="char-img" />
+            <div class="char-glow"></div>
+          </div>
+          <div class="char-info">
+            <h3 class="char-name">Pippin</h3>
+            <span class="char-role">The Brave Bunny</span>
+            <p class="char-desc">Curious, kind, and full of wonder. Pippin believes that every day holds the possibility of something extraordinary — you just have to be brave enough to look.</p>
+            <div class="char-trait">
+              <span class="trait-tag">🌟 Brave</span>
+              <span class="trait-tag">💛 Curious</span>
+              <span class="trait-tag">🌿 Gentle</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="character-card reveal-up" data-char="1">
+          <div class="char-img-wrap">
+            <img src="bunny_hero.png" alt="The Enchanted Forest" class="char-img" />
+            <div class="char-glow" style="--glow-color: #ffd700"></div>
+          </div>
+          <div class="char-info">
+            <h3 class="char-name">The Whispering Woods</h3>
+            <span class="char-role">The Magical Setting</span>
+            <p class="char-desc">A living, breathing forest full of ancient magic. The trees speak in riddles, the rivers sing lullabies, and the stars always point the way home.</p>
+            <div class="char-trait">
+              <span class="trait-tag">🌲 Ancient</span>
+              <span class="trait-tag">✨ Magical</span>
+              <span class="trait-tag">🌙 Mysterious</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="character-card reveal-right" data-char="2">
+          <div class="char-img-wrap">
+            <img src="bunny_reading.png" alt="Pippin reading" class="char-img" />
+            <div class="char-glow" style="--glow-color: #ff8c61"></div>
+          </div>
+          <div class="char-info">
+            <h3 class="char-name">Sage the Fox</h3>
+            <span class="char-role">The Wise Guide</span>
+            <p class="char-desc">A silver-furred fox with ancient wisdom in his amber eyes. Sage guides Pippin through the forest, sharing riddles that unlock the deepest secrets of the woods.</p>
+            <div class="char-trait">
+              <span class="trait-tag">📚 Wise</span>
+              <span class="trait-tag">🦊 Clever</span>
+              <span class="trait-tag">🌟 Loyal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS SECTION -->
+  <section class="reviews-section" id="reviews">
+    <div class="reviews-container">
+      <div class="section-label reveal-up">✦ What Parents Say ✦</div>
+      <h2 class="section-title reveal-up">Loved by Families<br/><em>Everywhere</em></h2>
+
+      <div class="reviews-slider" id="reviews-slider">
+        <div class="reviews-track" id="reviews-track">
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"My daughter asks for this book every single night. The illustrations are absolutely breathtaking and the story made her believe in magic again. Worth every penny!"</p>
+            <div class="review-author">
+              <div class="author-avatar">S</div>
+              <div><strong>Sarah M.</strong><span>Mom of 2, New York</span></div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"As a kindergarten teacher I've read hundreds of books. This one is special. The rhyming text, the moral lessons, the gorgeous art — it ticks every box. My students are obsessed!"</p>
+            <div class="review-author">
+              <div class="author-avatar">J</div>
+              <div><strong>James T.</strong><span>Kindergarten Teacher, London</span></div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"We bought it as a baby shower gift and the new parents cried! The message about courage and friendship hits differently when you're reading it to your own little one."</p>
+            <div class="review-author">
+              <div class="author-avatar">A</div>
+              <div><strong>Anika R.</strong><span>Gift-giver, Toronto</span></div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"The board book quality is outstanding — even after 6 months of daily reading it still looks brand new. And my son learned so many new words from it!"</p>
+            <div class="review-author">
+              <div class="author-avatar">M</div>
+              <div><strong>Marcus L.</strong><span>Dad of 3, Sydney</span></div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">"I wasn't expecting to cry at a children's book, but here we are. The ending is so beautiful. This book will be a family heirloom passed down for generations."</p>
+            <div class="review-author">
+              <div class="author-avatar">L</div>
+              <div><strong>Lisa K.</strong><span>Grandmother, Chicago</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-dots" id="reviews-dots">
+        <button class="rev-dot active" data-idx="0" aria-label="Review 1"></button>
+        <button class="rev-dot" data-idx="1" aria-label="Review 2"></button>
+        <button class="rev-dot" data-idx="2" aria-label="Review 3"></button>
+        <button class="rev-dot" data-idx="3" aria-label="Review 4"></button>
+        <button class="rev-dot" data-idx="4" aria-label="Review 5"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY SECTION -->
+  <section class="buy-section" id="buy">
+    <div class="buy-bg">
+      <img src="forest_scene.png" alt="" class="buy-bg-img" aria-hidden="true" />
+      <div class="buy-bg-overlay"></div>
+    </div>
+    <div class="buy-container">
+      <div class="section-label reveal-up">✦ Get Your Copy ✦</div>
+      <h2 class="buy-title reveal-up">Start the Adventure<br/><em>Today</em></h2>
+      <p class="buy-subtitle reveal-up">Join thousands of families who've made Whiskers & Wonder part of their bedtime ritual. Ships worldwide in 3-5 business days.</p>
+
+      <div class="buy-options reveal-up">
+        <div class="buy-card featured">
+          <div class="buy-badge">Most Popular</div>
+          <div class="buy-img-wrap">
+            <img src="book_cover.png" alt="Book Cover" class="buy-book-img" />
+          </div>
+          <h3>Board Book</h3>
+          <p>Perfect for ages 3–8. Durable pages, lay-flat binding, and stunning full-color illustrations across 32 pages.</p>
+          <div class="buy-price">
+            <span class="price-amount">$24.99</span>
+            <span class="price-tag">Free Shipping</span>
+          </div>
+          <a href="#" class="btn-buy" id="buy-board-btn">Order Now →</a>
+        </div>
+
+        <div class="buy-card">
+          <h3>Digital Edition</h3>
+          <p>Instant download PDF with printable activity pages. Read on any device, anywhere, anytime.</p>
+          <div class="buy-price">
+            <span class="price-amount">$9.99</span>
+            <span class="price-tag">Instant Access</span>
+          </div>
+          <a href="#" class="btn-buy-outline" id="buy-digital-btn">Download Now</a>
+        </div>
+
+        <div class="buy-card">
+          <h3>Gift Bundle</h3>
+          <p>Board book + personalized bookmark + activity kit + gift wrapping. The ultimate gift set for any occasion.</p>
+          <div class="buy-price">
+            <span class="price-amount">$39.99</span>
+            <span class="price-tag">Gift Ready</span>
+          </div>
+          <a href="#" class="btn-buy-outline" id="buy-gift-btn">Get Bundle</a>
+        </div>
+      </div>
+
+      <div class="buy-guarantee reveal-up">
+        <span>🛡️ 30-Day Money Back Guarantee</span>
+        <span>📦 Worldwide Shipping</span>
+        <span>💳 Secure Checkout</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER SECTION -->
+  <section class="newsletter-section" id="newsletter">
+    <div class="newsletter-container">
+      <div class="newsletter-inner reveal-up">
+        <div class="nl-icon">🐰</div>
+        <h2>Join the Magical Journey</h2>
+        <p>Get updates on new stories, exclusive illustrations, and early access to future adventures. No spam — just wonder.</p>
+        <form class="nl-form" id="nl-form">
+          <input type="email" id="nl-email" placeholder="your@email.com" required aria-label="Email address" />
+          <button type="submit" id="nl-submit">Subscribe ✨</button>
+        </form>
+        <p class="nl-note">Join 8,000+ wonder-seekers. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <span class="logo-icon">🐰</span>
+        <span class="logo-text">Whiskers <em>&</em> Wonder</span>
+      </div>
+      <p class="footer-tagline">Every page is a doorway to magic.</p>
+      <nav class="footer-nav">
+        <a href="#story">Story</a>
+        <a href="#characters">Characters</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#buy">Shop</a>
+        <a href="#">Privacy</a>
+        <a href="#">Contact</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#" class="social-link" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="Twitter/X">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="social-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+      </div>
+      <p class="footer-copy">© 2024 Whiskers & Wonder. All rights reserved. Made with ❤️ for little dreamers.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
