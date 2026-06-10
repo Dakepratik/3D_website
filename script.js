@@ -670,11 +670,47 @@ function initWorldScene() {
       try {
         var d = ctx.getImageData(0, 0, c.width, c.height);
         var px = d.data;
-        for (var i = 0; i < px.length; i += 4) {
-          var r = px[i], g = px[i+1], b = px[i+2];
-          // erase near-white / near-cream background
-          if (r > 220 && g > 210 && b > 195) px[i+3] = 0;
+        var w = c.width, h = c.height;
+
+        // The source art has a flattened grey/white checkerboard "transparency"
+        // pattern baked into its pixels instead of real alpha.
+        // Pass 1: strip pure checkerboard squares (~213 / ~253 grayscale)
+        // wherever they appear, even "islands" enclosed by sparkle decorations.
+        for (var p = 0; p < px.length; p += 4) {
+          var rr = px[p], gg = px[p+1], bb = px[p+2];
+          var mx = Math.max(rr,gg,bb), mn = Math.min(rr,gg,bb);
+          if ((mx - mn) <= 10 && mx >= 190) px[p+3] = 0;
         }
+
+        // Pass 2: flood-fill from the border to eat the soft glow halo
+        // (anti-aliased blend pixels connected to the checkerboard edge).
+        var TOL = 20;        // max channel spread to count as "grayscale"
+        var MIN_BRIGHT = 185; // checkerboard squares are ~213 / ~253
+        function isBg(i) {
+          if (px[i+3] === 0) return true;
+          var r = px[i], g = px[i+1], b = px[i+2];
+          var max = Math.max(r,g,b), min = Math.min(r,g,b);
+          return (max - min) <= TOL && max >= MIN_BRIGHT;
+        }
+
+        var visited = new Uint8Array(w * h);
+        var stack = [];
+        for (var x = 0; x < w; x++) { stack.push(x, 0); stack.push(x, h - 1); }
+        for (var y = 0; y < h; y++) { stack.push(0, y); stack.push(w - 1, y); }
+
+        while (stack.length) {
+          var py = stack.pop(), pxx = stack.pop();
+          if (pxx < 0 || pxx >= w || py < 0 || py >= h) continue;
+          var idx = py * w + pxx;
+          if (visited[idx]) continue;
+          visited[idx] = 1;
+          var i4 = idx * 4;
+          if (!isBg(i4)) continue;
+          px[i4 + 3] = 0;
+          stack.push(pxx + 1, py); stack.push(pxx - 1, py);
+          stack.push(pxx, py + 1); stack.push(pxx, py - 1);
+        }
+
         ctx.putImageData(d, 0, 0);
         cb(new THREE.CanvasTexture(c));
       } catch(e) {
@@ -697,6 +733,32 @@ function initWorldScene() {
   bunnySpr.scale.set(0, 0, 1);
   bunnySpr.position.set(PW / 2 + 0.1, 0.4, 0.5);
   book.add(bunnySpr);
+
+  // bunnyObj is whatever currently represents the bunny in the scene —
+  // the flat sprite by default, or a real 3D model once/if it loads.
+  var bunnyObj   = bunnySpr;
+  var bunnyIs3D  = false;
+
+  if (typeof THREE.GLTFLoader === 'function') {
+    new THREE.GLTFLoader().load('bunny.glb', function(gltf) {
+      var model = gltf.scene;
+      model.traverse(function(o) {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      });
+      // Normalise size so the model is roughly the same footprint as the sprite was
+      var box = new THREE.Box3().setFromObject(model);
+      var size = box.getSize(new THREE.Vector3());
+      model.userData.baseScale = 1.6 / Math.max(size.x, size.y, size.z, 0.0001);
+      model.scale.setScalar(0); // grown via animation loop based on bunnyOut
+      model.position.copy(bunnySpr.position);
+      book.add(model);
+      book.remove(bunnySpr);
+      bunnyObj  = model;
+      bunnyIs3D = true;
+    }, undefined, function() {
+      // No bunny.glb provided — keep the 2D sprite fallback.
+    });
+  }
 
   // Soft shadow ellipse on page under bunny
   var shCvs = document.createElement('canvas');
@@ -847,9 +909,15 @@ function initWorldScene() {
       // Bunny pops out above the book — large enough to be clearly visible
       var hop = Math.sin(now * 2.8) * 0.18 * bunnyOut;
       var sc2 = bunnyOut;
-      bunnySpr.scale.set(sc2 * 3.0, sc2 * 3.5, 1);
-      bunnySpr.position.y = 0.4 + bunnyOut * 3.2 + hop;
-      bunnySpr.position.z = 0.5 + bunnyOut * 1.8;
+      if (bunnyIs3D) {
+        var baseScale = bunnyObj.userData.baseScale || 1;
+        bunnyObj.scale.setScalar(sc2 * baseScale);
+        bunnyObj.rotation.y = now * 0.6; // slow spin so the 3D shape reads clearly
+      } else {
+        bunnyObj.scale.set(sc2 * 3.0, sc2 * 3.5, 1);
+      }
+      bunnyObj.position.y = 0.4 + bunnyOut * 3.2 + hop;
+      bunnyObj.position.z = 0.5 + bunnyOut * 1.8;
 
       bunnyShadow.material.opacity = bunnyOut * 0.55;
 
